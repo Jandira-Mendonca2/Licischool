@@ -197,7 +197,6 @@ function CompeticoesPage() {
         setImagemFile(null);
         setShowModal(false);
       } catch (err) {
-        console.error(err);
         alert(
           "Erro ao publicar competição.",
         );
@@ -205,10 +204,14 @@ function CompeticoesPage() {
     };
 
   const filtered = competicoes.filter(
-    (c) =>
-      c.title
-        .toLowerCase()
-        .includes(search.toLowerCase()),
+    (c) => {
+      if (!search) return true;
+      const text = [c.title, c.descricao, c.categoria_nome, c.tipo]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return text.includes(search.toLowerCase());
+    }
   );
 
   return (

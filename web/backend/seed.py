@@ -8,6 +8,14 @@ from api.models import (
     Product, TutoriaItem, Inquerito, Competition, Winner,
     Explicacao, Resumo, LostFoundItem, Monografia, Tutor
 )
+from accounts.models import (
+    Explicacao as AccountsExplicacao,
+    Venda, Aluguel,
+    Categoria, Tag, School, Localizacao,
+)
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 # Limpar tabelas
 Product.objects.all().delete()
@@ -15,11 +23,18 @@ TutoriaItem.objects.all().delete()
 Inquerito.objects.all().delete()
 Competition.objects.all().delete()
 Winner.objects.all().delete()
-Explicacao.objects.all().delete()
+Explicacao.objects.all().delete()  # api_explicacao
+AccountsExplicacao.objects.all().delete()  # accounts_explicacao
 Resumo.objects.all().delete()
 LostFoundItem.objects.all().delete()
 Monografia.objects.all().delete()
 Tutor.objects.all().delete()
+Venda.objects.all().delete()
+Aluguel.objects.all().delete()
+
+# Garantir categorias padrão
+from accounts.serializers import ensure_default_categories
+ensure_default_categories()
 
 # Seed Products
 products = [
@@ -96,15 +111,81 @@ vencedores = [
 for v in vencedores:
     Winner.objects.create(**v)
 
-# Seed Explicacoes
-explicacoes = [
+# Obter ou criar utilizador padrão para as seed
+default_user = User.objects.filter(email="sistema@lici.local").first()
+if not default_user:
+    default_user = User.objects.create_user(
+        username="sistema",
+        email="sistema@lici.local",
+        password="Sistema123!",
+        role="admin",
+        workerNumber="Ad000001",
+    )
+else:
+    if not default_user.check_password("Sistema123!"):
+        default_user.set_password("Sistema123!")
+        default_user.save()
+
+# Seed Explicacoes (accounts model — usada pelo endpoint /api/v1/explicacoes/)
+categoria_explicacao = Categoria.objects.filter(name__iexact="Académico").first()
+explicacoes_data = [
     {"disciplina": "Análise Matemática", "explicador": "Prof. Carlos Mendes", "horario": "Seg - Qua | 14h às 16h", "vagas": 12, "nivel": "1º Ano"},
     {"disciplina": "Programação Web", "explicador": "Eng. Paulo Costa", "horario": "Ter - Qui | 10h às 12h", "vagas": 5, "nivel": "2º Ano"},
     {"disciplina": "Física", "explicador": "Dr. Marta Silva", "horario": "Seg - Sex | 08h às 10h", "vagas": 8, "nivel": "1º Ano"},
-    {"disciplina": "Inteligência Artificial", "explicador": "Dr. João Pedro", "horario": "Sábados | 09h às 13h", "vagas": 3, "nivel": "3º Ano"}
+    {"disciplina": "Inteligência Artificial", "explicador": "Dr. João Pedro", "horario": "Sábados | 09h às 13h", "vagas": 3, "nivel": "3º Ano"},
 ]
-for exp in explicacoes:
-    Explicacao.objects.create(**exp)
+for exp in explicacoes_data:
+    AccountsExplicacao.objects.create(
+        titulo=exp["disciplina"],
+        disciplina=exp["disciplina"],
+        explicador=exp["explicador"],
+        horario=exp["horario"],
+        vagas=exp["vagas"],
+        nivel=exp["nivel"],
+        utilizador=default_user,
+        categoria=categoria_explicacao,
+        published=True,
+    )
+
+# Seed Vendas
+categoria_venda = Categoria.objects.filter(name__iexact="Tecnologia").first()
+vendas_data = [
+    {"nome_produto": "Laptop Dell i7", "preco": 450000.00, "contacto": "923 000 111", "status": "Disponível", "descricao": "Laptop para estudos e programação"},
+    {"nome_produto": "Teclado Mecânico RGB", "preco": 25000.00, "contacto": "923 000 111", "status": "Disponível", "descricao": "Teclado mecânico com iluminação RGB"},
+    {"nome_produto": "Auscultadores Bluetooth", "preco": 15000.00, "contacto": "923 000 222", "status": "Esgotado", "descricao": "Auscultadores sem fios"},
+]
+for v in vendas_data:
+    Venda.objects.create(
+        titulo=v["nome_produto"],
+        nome_produto=v["nome_produto"],
+        preco=v["preco"],
+        contacto=v["contacto"],
+        status=v["status"],
+        descricao=v["descricao"],
+        utilizador=default_user,
+        categoria=categoria_venda,
+        published=True,
+    )
+
+# Seed Alugueis
+categoria_aluguel = Categoria.objects.filter(name__iexact="Livros").first()
+alugueis_data = [
+    {"nome_produto": "Manual de Álgebra Linear", "preco_dia": 500.00, "contacto": "923 000 333", "descricao": "Manual de Álgebra Linear para 1º Ano"},
+    {"nome_produto": "Calculadora Científica", "preco_dia": 200.00, "contacto": "923 000 333", "descricao": "Calculadora científica para exames"},
+    {"nome_produto": "Tablet para Leitura", "preco_dia": 1000.00, "contacto": "923 000 444", "descricao": "Tablet para leitura de artigos académicos"},
+]
+for a in alugueis_data:
+    Aluguel.objects.create(
+        titulo=a["nome_produto"],
+        nome_produto=a["nome_produto"],
+        preco_dia=a["preco_dia"],
+        contacto=a["contacto"],
+        descricao=a["descricao"],
+        utilizador=default_user,
+        categoria=categoria_aluguel,
+        published=True,
+        disponivel=True,
+    )
 
 # Seed Resumos
 resumos = [

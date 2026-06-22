@@ -161,11 +161,9 @@ function Cadastro() {
             : "/landingPageP",
         );
       } else {
-        console.log(data);
         alert(JSON.stringify(data));
       }
     } catch (error) {
-      console.log(error);
       alert(
         "Erro ao conectar ao servidor.",
       );

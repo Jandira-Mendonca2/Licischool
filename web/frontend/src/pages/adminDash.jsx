@@ -10,17 +10,16 @@ import {
   FaTrash,
   FaPlus,
 } from "react-icons/fa";
-import {
- getStats,
- getUsers,
- getPublicacoes
-} from "../../services/dashboardService";
+import { getStats, getUsers, getActivities } from "../../services/dashboardService";
+import { getPublicacoes } from "../../services/publicationService";
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({});
   const [users, setUsers] = useState([]);
   const [publicacoes, setPublicacoes] = useState([]);
-  const [search, setSearch] = useState("");
+  const [activities, setActivities] = useState([]);
+  const [search, setSearch] =
+    useState("");
 
 //   useEffect(() => {
 //     carregarDashboard();
@@ -71,7 +70,8 @@ useEffect(()=>{
       const [
         statsRes,
         usersRes,
-        pubsRes
+        pubsRes,
+        activitiesRes
       ] = await Promise.all([
 
 
@@ -79,7 +79,9 @@ useEffect(()=>{
 
         getUsers(),
 
-        getPublicacoes()
+        getPublicacoes(),
+
+        getActivities()
 
 
       ]);
@@ -99,11 +101,14 @@ useEffect(()=>{
         pubsRes.data
       );
 
+      setActivities(
+        activitiesRes.data
+      );
+
 
     }
     catch(error){
 
-      console.log(error);
 
     }
 
@@ -128,9 +133,14 @@ useEffect(()=>{
     (u) => u.role === "admin"
   );
 
-  const utilizadoresFiltrados = users.filter((u) =>
-    u.username?.toLowerCase().includes(search.toLowerCase())
-  );
+  const utilizadoresFiltrados = users.filter((u) => {
+    if (!search) return true;
+    const text = [u.username, u.email, u.role]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return text.includes(search.toLowerCase());
+  });
 
   return (
     <div className="min-h-screen bg-gray-100 flex">
@@ -236,13 +246,7 @@ useEffect(()=>{
           </div>
         </div>
 
-        {/* GRÁFICO */}
 
-        <div className="mb-8">
-          
-::contentReference[oaicite:0]{index=0}
-
-        </div>
 
         {/* PESQUISA */}
 
@@ -388,23 +392,16 @@ useEffect(()=>{
           </h3>
 
           <ul className="space-y-3">
-
-            <li>
-              ✅ Novo estudante cadastrado
-            </li>
-
-            <li>
-              ✅ Nova explicação publicada
-            </li>
-
-            <li>
-              ✅ Novo professor registado
-            </li>
-
-            <li>
-              ✅ Nova publicação criada
-            </li>
-
+            {activities.length === 0 ? (
+              <li className="text-gray-400">Nenhuma atividade recente</li>
+            ) : (
+              activities.slice(0, 10).map((act) => (
+                <li key={act.id} className="flex items-center gap-2">
+                  <span className="text-green-600">✅</span>
+                  <span>{act.action} {act.timestamp ? new Date(act.timestamp).toLocaleDateString() : ""}</span>
+                </li>
+              ))
+            )}
           </ul>
 
         </div>

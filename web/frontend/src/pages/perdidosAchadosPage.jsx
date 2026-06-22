@@ -189,35 +189,20 @@ function PerdidosAchadosPage() {
     (item) => item.type === "achado",
   );
 
+  const filterFn = (item) => {
+    if (!search) return true;
+    const text = [item.titulo, item.local, item.descricao, item.contacto]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return text.includes(search.toLowerCase());
+  };
+
   const filteredPerdidos =
-    perdidos.filter(
-      (item) =>
-        item.titulo
-          .toLowerCase()
-          .includes(
-            search.toLowerCase(),
-          ) ||
-        item.local
-          .toLowerCase()
-          .includes(
-            search.toLowerCase(),
-          ),
-    );
+    perdidos.filter(filterFn);
 
   const filteredAchados =
-    achados.filter(
-      (item) =>
-        item.titulo
-          .toLowerCase()
-          .includes(
-            search.toLowerCase(),
-          ) ||
-        item.local
-          .toLowerCase()
-          .includes(
-            search.toLowerCase(),
-          ),
-    );
+    achados.filter(filterFn);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">

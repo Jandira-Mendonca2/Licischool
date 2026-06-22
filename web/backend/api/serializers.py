@@ -4,7 +4,6 @@ from rest_framework import serializers
 
 from .models import (
     Competition,
-    Explicacao,
     Inquerito,
     LostFoundItem,
     Monografia,
@@ -235,12 +234,6 @@ class CompetitionSerializer(CategoryAwareSerializerMixin, serializers.ModelSeria
 class WinnerSerializer(serializers.ModelSerializer):
     class Meta:
         model = Winner
-        fields = "__all__"
-
-
-class ExplicacaoSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Explicacao
         fields = "__all__"
 
 

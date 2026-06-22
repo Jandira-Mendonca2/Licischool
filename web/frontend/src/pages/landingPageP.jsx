@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useMemo } from "react";
 import Navbar2 from "../components/navBar/navBar2";
 import {
   useEffect,
   useState,
 } from "react";
+import { FaSearch } from "react-icons/fa";
 import Hero from "../components/hero/hero";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -17,6 +18,7 @@ import Products from "../components/products/products";
 import Tutoria from "../components/tutoria/tutoria";
 import Footer from "../components/footer/footer";
 import { getPublicacoes } from "../services/publicationService.js";
+import { toMediaUrl } from "../utils/media";
 import {
   FaUser,
   FaBookOpen,
@@ -47,6 +49,8 @@ const BannerData2 = {
 function LandingPageP() {
   const [publicacoes, setPublicacoes] =
     useState([]);
+  const [search, setSearch] =
+    useState("");
 
   useEffect(() => {
     carregarPublicacoes();
@@ -63,7 +67,6 @@ function LandingPageP() {
             response.data,
         );
       } catch (error) {
-        console.log(error);
       }
     };
 
@@ -117,6 +120,19 @@ function LandingPageP() {
 
             </h1> */}
 
+        <div className="relative mb-6">
+          <FaSearch className="absolute left-4 top-4 text-gray-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
+            placeholder="Pesquisar publicações..."
+            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-black dark:text-white rounded-xl p-4 pl-12 outline-none focus:ring-2 focus:ring-green-500"
+          />
+        </div>
+
         <div
           className="
             grid
@@ -127,7 +143,24 @@ function LandingPageP() {
             items-stretch
             "
         >
-          {publicacoes.map((pub) => (
+          {publicacoes
+            .filter((pub) => {
+              if (!search) return true;
+              const text = [
+                pub.titulo,
+                pub.descricao,
+                pub.categoria_nome,
+                pub.tipo,
+                pub.autor,
+              ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
+              return text.includes(
+                search.toLowerCase(),
+              );
+            })
+            .map((pub) => (
             <div
               key={pub.id}
               className="
@@ -144,7 +177,7 @@ function LandingPageP() {
             >
               {pub.imagem ? (
                 <img
-                  src={`http://127.0.0.1:8000${pub.imagem}`}
+                  src={toMediaUrl(pub.imagem)}
                   className="
             w-full
             h-48

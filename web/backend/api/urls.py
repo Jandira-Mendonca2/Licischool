@@ -65,4 +65,5 @@ urlpatterns = [
     path("users/<int:pk>/", UserViews.UserDetailUpdateAPIView.as_view()),
     path("users/", UserViews.UserListAPIView.as_view()),
     path("dashboard/users/", UserViews.DashboardUsersView.as_view()),
+    path("dashboard/charts/", UserViews.DashboardChartsView.as_view()),
 ]

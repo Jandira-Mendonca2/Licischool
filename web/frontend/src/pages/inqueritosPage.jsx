@@ -1,4 +1,5 @@
 import React, {
+  useMemo,
   useState,
   useEffect,
 } from "react";
@@ -7,6 +8,7 @@ import {
   FaPlus,
   FaCheckCircle,
   FaUsers,
+  FaSearch,
 } from "react-icons/fa";
 import Navbar2 from "../components/navBar/navBar2";
 import Footer from "../components/footer/footer";
@@ -37,6 +39,29 @@ function InqueritosPage() {
     option3: "",
     option4: "",
   });
+
+  const [search, setSearch] =
+    useState("");
+
+  const filteredInqueritos = useMemo(
+    () => {
+      return inqueritos.filter(
+        (item) => {
+          const text = [
+            item.question,
+            item.description,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+          return text.includes(
+            search.toLowerCase(),
+          );
+        },
+      );
+    },
+    [inqueritos, search],
+  );
 
   const fetchInqueritos = () => {
     api
@@ -225,7 +250,7 @@ function InqueritosPage() {
                     </span>
                     <span className="text-2xl font-bold text-lime-200">
                       {
-                        inqueritos.length
+                        filteredInqueritos.length
                       }
                     </span>
                   </div>
@@ -234,7 +259,7 @@ function InqueritosPage() {
                       Votos Registados
                     </span>
                     <span className="text-2xl font-bold text-lime-200">
-                      {inqueritos.reduce(
+                      {filteredInqueritos.reduce(
                         (acc, curr) =>
                           acc +
                           curr.votes1 +
@@ -263,8 +288,21 @@ function InqueritosPage() {
           </h2>
         </div>
 
+        <div className="relative mb-8">
+          <FaSearch className="absolute left-4 top-4 text-gray-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
+            placeholder="Pesquisar inquéritos..."
+            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-black dark:text-white rounded-xl p-4 pl-12 outline-none focus:ring-2 focus:ring-green-500"
+          />
+        </div>
+
         <div className="grid md:grid-cols-2 gap-8">
-          {inqueritos.map((item) => {
+          {filteredInqueritos.map((item) => {
             const totalVotes =
               item.votes1 +
               item.votes2 +

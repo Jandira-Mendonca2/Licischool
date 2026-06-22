@@ -1,6 +1,6 @@
 import React from 'react'
-import LightButton from "C:/Users/USER/Desktop/Proj1/web/frontend/src/assets/website/lightmode.png"
-import DarkButton from "C:/Users/USER/Desktop/Proj1/web/frontend/src/assets/website/darkmode.png"
+import LightButton from "./../../assets/website/lightmode.png"
+import DarkButton from "./../../assets/website/darkmode.png"
 const DarkMode = () => {
     const [theme, setTheme]= React.useState(localStorage.getItem("theme") ? localStorage.getItem("theme") : "light");
 

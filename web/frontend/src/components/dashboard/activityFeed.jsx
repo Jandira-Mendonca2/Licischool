@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react'
-import { FaBell, FaClock, FaCreditCard, FaShoppingCart, FaUser } from 'react-icons/fa'
+import React, { useState, useEffect, useMemo } from 'react'
+import { FaBell, FaClock, FaCreditCard, FaSearch, FaShoppingCart, FaUser } from 'react-icons/fa'
 import { FiSettings } from 'react-icons/fi'
 import { getActivities } from '../../services/dashboardService.js'
 
 function ActivityFeed() {
       const [activities, setActivities] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState("");
 
     useEffect(() => {
     getActivities()
@@ -24,10 +25,18 @@ function ActivityFeed() {
             setLoading(false);
         })
         .catch(err => {
-            console.error("Erro ao carregar atividades", err);
             setLoading(false);
         });
-}, []); 
+}, []);
+
+const filtered = useMemo(() => {
+    if (!search) return activities;
+    return activities.filter(a =>
+        a.title.toLowerCase().includes(search.toLowerCase()) ||
+        a.description.toLowerCase().includes(search.toLowerCase())
+    );
+}, [activities, search]);
+
 const icons = {
     user: FaUser,
     payment: FaCreditCard,
@@ -46,10 +55,19 @@ if (loading) {
                 <h3 className='text-lg font-bold text-slate-800 dark:text-white'>Feed de actividade</h3>
                 <p>Actividades recentes no sistema</p>
             </div>
-            <button className='text-green-300 hover:text-green-700 font-medium'>Ver todos</button>
+            <div className="relative mt-4">
+                <FaSearch className="absolute left-3 top-3 text-slate-400" />
+                <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Pesquisar atividades..."
+                    className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-green-500"
+                />
+            </div>
         </div>
         <div className='p-6'>
-            {activities.map((activity) => {
+            {filtered.map((activity) => {
                 const Icon = icons[activity.type] || FaBell;
                 return(
                     <div key={activity.id} className='space-y-4'>
@@ -74,4 +92,4 @@ if (loading) {
   )
 }
 
-export default ActivityFeed;
+export default ActivityFeed

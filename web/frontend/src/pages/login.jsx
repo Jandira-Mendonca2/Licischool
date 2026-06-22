@@ -145,7 +145,6 @@ const Login = () => {
         setIsLoginMode(true);
         navigate("/landingPageP");
       } else {
-        console.log(data);
         if (typeof data === "object") {
           alert(
             JSON.stringify(
@@ -159,7 +158,6 @@ const Login = () => {
         }
       }
     } catch (error) {
-      console.error(error);
       alert(
         "Erro ao cadastrar utilizador.",
       );
@@ -215,7 +213,6 @@ const Login = () => {
         navigate("/landingPageP");
       }
     } catch (error) {
-      console.error(error);
     }
   };
 

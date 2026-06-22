@@ -25,6 +25,8 @@ function TutoriaPage() {
     useState([]);
   const [tutores, setTutores] =
     useState([]);
+  const [tutorSearch, setTutorSearch] =
+    useState("");
   const [showModal, setShowModal] =
     useState(false);
   const [categorias, setCategorias] =
@@ -211,17 +213,14 @@ function TutoriaPage() {
     ...monografias,
   ]
     .filter(
-      (m) =>
-        m.titulo
-          .toLowerCase()
-          .includes(
-            search.toLowerCase(),
-          ) ||
-        m.area
-          .toLowerCase()
-          .includes(
-            search.toLowerCase(),
-          ),
+      (m) => {
+        if (!search) return true;
+        const text = [m.titulo, m.area, m.autor, m.descricao]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return text.includes(search.toLowerCase());
+      }
     )
     .sort((a, b) =>
       sortOrder === "desc"
@@ -462,8 +461,40 @@ function TutoriaPage() {
             </h2>
           </div>
 
+          <div className="relative mb-6">
+            <IoSearch className="absolute left-4 top-4 text-gray-400 text-xl" />
+            <input
+              type="text"
+              value={tutorSearch}
+              onChange={(e) =>
+                setTutorSearch(
+                  e.target.value,
+                )
+              }
+              placeholder="Pesquisar tutores por nome ou área..."
+              className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-black dark:text-white rounded-xl p-4 pl-12 outline-none focus:ring-2 focus:ring-green-500"
+            />
+          </div>
+
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {tutores.map((tutor) => (
+            {tutores
+              .filter((tutor) => {
+                if (
+                  !tutorSearch
+                )
+                  return true;
+                const text = [
+                  tutor.nome,
+                  tutor.area,
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+                  .toLowerCase();
+                return text.includes(
+                  tutorSearch.toLowerCase(),
+                );
+              })
+              .map((tutor) => (
               <div
                 key={tutor.id}
                 className="border border-gray-200 rounded-3xl p-6 hover:shadow-xl transition"

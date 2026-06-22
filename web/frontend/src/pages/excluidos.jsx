@@ -81,7 +81,6 @@ function Excluidos() {
       setUsers(usersData);
       setPublicacoes(pubsData);
     } catch (err) {
-      console.error(err);
       setError(
         "Não foi possível carregar os registos excluídos.",
       );
@@ -104,7 +103,6 @@ function Excluidos() {
       await restoreUser(user.id);
       await loadData();
     } catch (err) {
-      console.error(err);
       alert(
         "Erro ao restaurar o utilizador.",
       );
@@ -124,7 +122,6 @@ function Excluidos() {
       );
       await loadData();
     } catch (err) {
-      console.error(err);
       alert(
         "Erro ao restaurar a publicação.",
       );

@@ -204,7 +204,6 @@ function VendasPage() {
 
       setShowModal(false);
     } catch (err) {
-      console.error(err);
       alert("Erro ao publicar");
     }
   };
@@ -247,10 +246,14 @@ function VendasPage() {
   //   }
   // };
   const filtered = products.filter(
-    (p) =>
-      p.nome
-        .toLowerCase()
-        .includes(search.toLowerCase()),
+    (p) => {
+      if (!search) return true;
+      const text = [p.nome, p.titulo, p.descricao, p.local_venda, p.contacto]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return text.includes(search.toLowerCase());
+    }
   );
 
   return (

@@ -6,15 +6,14 @@ import ActivityFeed from './activityFeed'
 const DashBoard = () => {
   return (
     <div className='space-y-6'>
-        {/* Stats grid */}
         <StatsGrid/>
 
-        {/* <ChartSection/> */}
+        <ChartSection/>
 
         <div className='grid grid-cols-1 xl:grid-cols-3 gap-6'>
-          {/* <div className='xl:col-span-2'>
+          <div className='xl:col-span-2'>
             <TableSection/>
-          </div> */}
+          </div>
           <div className=''>
             <ActivityFeed/>
           </div>

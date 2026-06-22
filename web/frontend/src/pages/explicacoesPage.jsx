@@ -56,6 +56,8 @@ function ExplicacoesPage() {
     useState([]);
   const [resumos, setResumos] =
     useState([]);
+  const [resumoSearch, setResumoSearch] =
+    useState("");
 
   // Modais
   const [
@@ -342,7 +344,6 @@ function ExplicacoesPage() {
         setExpImageFile(null);
         setShowExpModal(false);
       } catch (err) {
-        console.error(err);
         alert(
           "Erro ao criar explicação.",
         );
@@ -444,22 +445,14 @@ function ExplicacoesPage() {
 
   const filteredExplicacoes =
     explicacoes.filter(
-      (exp) =>
-        exp.disciplina
-          .toLowerCase()
-          .includes(
-            search.toLowerCase(),
-          ) ||
-        exp.explicador
-          .toLowerCase()
-          .includes(
-            search.toLowerCase(),
-          ) ||
-        exp.nivel
-          .toLowerCase()
-          .includes(
-            search.toLowerCase(),
-          ),
+      (exp) => {
+        if (!search) return true;
+        const text = [exp.disciplina, exp.explicador, exp.nivel, exp.titulo, exp.descricao]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return text.includes(search.toLowerCase());
+      }
     );
 
   const obterLocalizacao = () => {
@@ -727,8 +720,41 @@ function ExplicacoesPage() {
             </h2>
           </div>
 
+          <div className="relative mb-6">
+            <FaSearch className="absolute left-4 top-4 text-gray-400" />
+            <input
+              type="text"
+              value={resumoSearch}
+              onChange={(e) =>
+                setResumoSearch(
+                  e.target.value,
+                )
+              }
+              placeholder="Pesquisar resumos por título, disciplina ou autor..."
+              className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-black dark:text-white rounded-xl p-4 pl-12 outline-none focus:ring-2 focus:ring-green-500"
+            />
+          </div>
+
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {resumos.map((resumo) => (
+            {resumos
+              .filter((resumo) => {
+                if (
+                  !resumoSearch
+                )
+                  return true;
+                const text = [
+                  resumo.titulo,
+                  resumo.disciplina,
+                  resumo.autor,
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+                  .toLowerCase();
+                return text.includes(
+                  resumoSearch.toLowerCase(),
+                );
+              })
+              .map((resumo) => (
               <div
                 key={resumo.id}
                 className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-3xl p-7 shadow-lg hover:-translate-y-2 hover:shadow-2xl transition duration-300"

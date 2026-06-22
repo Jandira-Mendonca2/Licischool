@@ -63,18 +63,24 @@ def generate_otp():
     return str(random.randint(100000, 999999))
 
 
+def log_activity(action):
+    Activity.objects.create(action=action)
+
+
 class RegisterView(generics.CreateAPIView):
-    # queryset= User.objects.all()
     User = get_user_model()
-    User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [AllowAny]
 
+    def perform_create(self, serializer):
+        user = serializer.save()
+        log_activity(
+            f"Novo utilizador registado: {user.username} ({user.get_role_display()})"
+        )
+
 
 class ADRegisterView(generics.CreateAPIView):
-    # queryset= User.objects.all()
     User = get_user_model()
-    User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [AllowAny]
 
@@ -99,7 +105,6 @@ class LoginView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        print("DATA RECEBIDA:", request.data)
 
         login = request.data.get("login")
         password = request.data.get("password")
@@ -119,7 +124,6 @@ class LoginView(APIView):
 
             code = generate_otp()
 
-            print("OTP GERADO:", code)
             OTP.objects.create(
                 user=user, code=code, expires_at=timezone.now() + timedelta(minutes=5)
             )
@@ -178,8 +182,6 @@ class VerifyOTPView(APIView):
             otp = OTP.objects.filter(user_id=user_id, code=code, is_used=False).latest(
                 "created_at"
             )
-
-            print("OTP recebido:", code)
 
             if not otp.is_valid():
                 return Response({"error": "OTP expirado"}, status=400)
@@ -263,6 +265,8 @@ class DashboardUsersView(APIView):
 
 
 class DashboardStatsView(APIView):
+    permission_classes = [AllowAny]
+
     def get(self, request):
         total_publications = (
             Publicacao.objects.filter(is_deleted=False).count()
@@ -377,10 +381,13 @@ class DeleteUserView(APIView):
         user.is_active = False
         user.save(update_fields=["is_deleted", "deleted_at", "is_active"])
 
+        log_activity(f"Utilizador removido: {user.username}")
         return Response({"message": "Utilizador removido com sucesso."})
 
 
 class ActivityListView(APIView):
+    permission_classes = [AllowAny]
+
     def get(self, request):
 
         activities = Activity.objects.all().order_by("-created_at")[:10]
@@ -416,6 +423,7 @@ class UserRestoreAPIView(APIView):
         user.deleted_at = None
         user.is_active = True
         user.save(update_fields=["is_deleted", "deleted_at", "is_active"])
+        log_activity(f"Utilizador restaurado: {user.username}")
         return Response({"message": "Utilizador restaurado com sucesso."})
 
 
@@ -848,6 +856,55 @@ class AluguelViewSet(SoftDeleteModelViewSet):
     filter_backends = [filters.SearchFilter]
 
     search_fields = ["nome_produto", "titulo", "descricao"]
+
+class DashboardChartsView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from django.db.models import Count
+
+        users_por_role = (
+            User.objects.filter(is_deleted=False)
+            .values("role")
+            .annotate(total=Count("id"))
+            .order_by("role")
+        )
+
+        from api.models import Competition, Inquerito, LostFoundItem, Monografia
+
+        publicacoes_por_categoria = []
+        model_list = [
+            (Competition, "title"),
+            (Inquerito, "question"),
+            (LostFoundItem, "titulo"),
+            (Monografia, "titulo"),
+        ]
+        from accounts.models import Publicacao
+
+        for model, _ in model_list + [(Publicacao, "titulo")]:
+            for obj in (
+                model.objects.filter(is_deleted=False)
+                .select_related("categoria")
+                .iterator()
+            ):
+                if hasattr(obj, "categoria") and obj.categoria:
+                    publicacoes_por_categoria.append(obj.categoria.name)
+
+        from collections import Counter
+
+        categoria_counts = Counter(publicacoes_por_categoria)
+        categorias_chart = [
+            {"name": name, "value": count}
+            for name, count in categoria_counts.most_common()
+        ]
+
+        return Response(
+            {
+                "users_by_role": list(users_por_role),
+                "publications_by_category": categorias_chart,
+            }
+        )
+
 
     #   class VerifyOTPView(APIView):
     # permission_classes = [AllowAny]

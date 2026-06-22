@@ -161,7 +161,6 @@ function AlugueisPage() {
       setImagemFile(null);
       setShowModal(false);
     } catch (err) {
-      console.error(err);
       alert(
         "Erro ao publicar aluguel.",
       );
@@ -169,10 +168,14 @@ function AlugueisPage() {
   };
 
   const filtered = items.filter(
-    (item) =>
-      item.nome_produto
-        ?.toLowerCase()
-        .includes(search.toLowerCase()),
+    (item) => {
+      if (!search) return true;
+      const text = [item.nome_produto, item.titulo, item.descricao, item.local_aluguel]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return text.includes(search.toLowerCase());
+    }
   );
 
   return (

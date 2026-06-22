@@ -1,9 +1,11 @@
 import React, {
   useEffect,
+  useMemo,
   useState,
 } from "react";
 import {
   FaEdit,
+  FaSearch,
   FaTrashRestore,
   FaTrashAlt,
 } from "react-icons/fa";
@@ -59,6 +61,10 @@ function UsersTablePage({
     useState(true);
   const [error, setError] =
     useState("");
+  const [search, setSearch] =
+    useState("");
+  const [roleFilter, setRoleFilter] =
+    useState("");
   const [
     selectedUser,
     setSelectedUser,
@@ -80,7 +86,6 @@ function UsersTablePage({
         [];
       setUsers(data.map(normalizeUser));
     } catch (err) {
-      console.error(err);
       setError(
         "Não foi possível carregar os utilizadores.",
       );
@@ -93,6 +98,37 @@ function UsersTablePage({
     loadUsers();
   }, [endpoint]);
 
+  const filteredUsers = useMemo(() => {
+    return users.filter((user) => {
+      const text = [
+        user.nome,
+        user.email,
+        user.escola,
+        user.role_label,
+        user.curso_label,
+        user.studentNumber,
+        user.workerNumber,
+        user.contacto,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      const matchSearch =
+        !search ||
+        text.includes(
+          search.toLowerCase(),
+        );
+      const matchRole =
+        !roleFilter ||
+        user.role === roleFilter;
+
+      return (
+        matchSearch && matchRole
+      );
+    });
+  }, [users, search, roleFilter]);
+
   async function handleDelete(user) {
     const confirmed = window.confirm(
       `Deseja excluir o utilizador ${user.nome}?`,
@@ -104,7 +140,6 @@ function UsersTablePage({
       await deleteUser(user.id);
       await loadUsers();
     } catch (err) {
-      console.error(err);
       alert(
         "Não foi possível excluir o utilizador.",
       );
@@ -119,7 +154,6 @@ function UsersTablePage({
       await restoreUser(user.id);
       await loadUsers();
     } catch (err) {
-      console.error(err);
       alert(
         "Não foi possível restaurar o utilizador.",
       );
@@ -144,8 +178,53 @@ function UsersTablePage({
         </div>
       )}
 
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="relative">
+            <FaSearch className="absolute left-4 top-4 text-slate-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) =>
+                setSearch(
+                  e.target.value,
+                )
+              }
+              placeholder="Pesquisar por nome, email, escola..."
+              className="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-green-500"
+            />
+          </div>
+
+          <select
+            value={roleFilter}
+            onChange={(e) =>
+              setRoleFilter(
+                e.target.value,
+              )
+            }
+            className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-green-500"
+          >
+            <option value="">
+              Todas as funções
+            </option>
+            <option value="student">
+              Estudantes
+            </option>
+            <option value="teacher">
+              Professores
+            </option>
+            <option value="admin">
+              Administradores
+            </option>
+            <option value="tutor">
+              Tutores
+            </option>
+          </select>
+        </div>
+      </div>
+
       <Table
-        data={users}
+        data={filteredUsers}
         columns={columns}
         title={title}
         description={description}
@@ -215,7 +294,7 @@ function UsersTablePage({
         )}
         headerContent={
           <div className="rounded-xl bg-slate-100 dark:bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
-            Total: {users.length}
+            Total: {filteredUsers.length}
           </div>
         }
       />

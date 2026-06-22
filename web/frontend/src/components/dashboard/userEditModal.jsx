@@ -76,7 +76,6 @@ function UserEditModal({
           [];
         setSchools(data);
       } catch (err) {
-        console.error(err);
       } finally {
         setLoadingSchools(false);
       }

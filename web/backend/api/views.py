@@ -7,7 +7,6 @@ from rest_framework.views import APIView
 
 from .models import (
     Competition,
-    Explicacao,
     Inquerito,
     LostFoundItem,
     Monografia,
@@ -19,7 +18,6 @@ from .models import (
 )
 from .serializers import (
     CompetitionSerializer,
-    ExplicacaoSerializer,
     InqueritoSerializer,
     LostFoundItemSerializer,
     MonografiaSerializer,
@@ -97,14 +95,6 @@ class WinnerViewSet(viewsets.ModelViewSet):
     queryset = Winner.objects.all().order_by("-created_at")
     serializer_class = WinnerSerializer
     permission_classes = [AllowAny]
-
-
-class ExplicacaoViewSet(viewsets.ModelViewSet):
-    queryset = Explicacao.objects.all().order_by("-created_at")
-    serializer_class = ExplicacaoSerializer
-    permission_classes = [AllowAny]
-    filter_backends = [filters.SearchFilter]
-    search_fields = ["disciplina", "explicador", "nivel"]
 
 
 class ResumoViewSet(viewsets.ModelViewSet):

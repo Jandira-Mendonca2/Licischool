@@ -17,6 +17,13 @@ class School(models.Model):
 
 
 class CustomUser(AbstractUser):
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = ["username"]
+
+    username = models.CharField(
+        max_length=150,
+        unique=False,
+    )
     ROLE_CHOICES = (
         ("admin", "Admin"),
         ("student", "Student"),
