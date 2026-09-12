@@ -21,7 +21,7 @@ const MenuLinks = [
   {
     id: 1,
     name: "Inicio",
-    link: "/",
+    link: "/landingPageP",
   },
   {
     id: 2,
@@ -48,6 +48,11 @@ const MenuLinks = [
     name: "Tutoria",
     link: "/tutoria",
   },
+  {
+    id: 7,
+    name: "Dashboard",
+    link: "/dashboard",
+  },
 ];
 
 const DropdownLinks = [
@@ -68,6 +73,7 @@ const Navbar2 = () => {
   const hasToken = Boolean(
     localStorage.getItem("token"),
   );
+  const role = localStorage.getItem("role");
   const [
     isMobileMenuOpen,
     setIsMobileMenuOpen,
@@ -117,7 +123,9 @@ const Navbar2 = () => {
             {/* Itens do menu */}
             <div className="hidden lg:block">
               <ul className="flex items-center gap-2">
-                {MenuLinks.map(
+                {MenuLinks.filter(
+                  (data) => data.name !== "Dashboard" || role === "admin"
+                ).map(
                   (data) => (
                     <li key={data.id}>
                       <Link
@@ -208,7 +216,7 @@ const Navbar2 = () => {
           {/* Menu a direita */}
           <div className="flex justify-between  items-center gap-4">
             {/* Area de pesquisa */}
-            <div className="relative group hidden sm:flex items-center justify-center w-[40px] h-[40px]">
+            <div className="relative group flex items-center justify-center w-[40px] h-[40px] max-sm:w-[35px]">
               <input
                 type="text"
                 placeholder="Pesquisar"
@@ -286,6 +294,9 @@ const Navbar2 = () => {
                     localStorage.removeItem(
                       "token",
                     );
+                    localStorage.removeItem(
+                      "role",
+                    );
                     navigate("/");
                   }}
                   className="hover:scale-105 transition"
@@ -337,7 +348,9 @@ const Navbar2 = () => {
       {isMobileMenuOpen && (
         <div className="lg:hidden bg-slate-300 dark:bg-gray-700 w-full absolute top-[100%] left-0 shadow-lg border-t border-gray-400 dark:border-gray-600  p-4 z-50 transition-all duration-300">
           <ul className="flex flex-col gap-4">
-            {MenuLinks.map((data) => (
+            {MenuLinks.filter(
+              (data) => data.name !== "Dashboard" || role === "admin"
+            ).map((data) => (
               <li key={data.id}>
                 <Link
                   to={data.link}

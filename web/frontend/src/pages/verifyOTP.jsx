@@ -114,6 +114,10 @@ function VerifyOTP() {
 
         if (response.ok) {
             localStorage.setItem("token", data.access)
+            localStorage.setItem("role", data.role)
+            if (data.licenca) {
+                localStorage.setItem("licenca", JSON.stringify(data.licenca))
+            }
             if (data.role === "admin") {
                 navigate("/dashboard")
             } else {

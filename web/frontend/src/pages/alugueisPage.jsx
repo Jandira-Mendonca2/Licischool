@@ -224,14 +224,14 @@ function AlugueisPage() {
           {filtered.map((item) => (
             <div
               key={item.id}
-              className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-md flex flex-col"
+              className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-md flex flex-col h-full"
             >
               <img
                 src={
                   item.imagem ||
                   "https://images.unsplash.com/photo-1517336714731-489689fd1ca8"
                 }
-                className="h-40 w-full object-cover"
+                className="aspect-video w-full object-cover"
               />
               <div className="p-5 flex flex-col flex-1">
                 <h2 className="text-xl font-bold dark:text-white">
@@ -500,18 +500,18 @@ function AlugueisPage() {
                 aluguel
               </label>
             </div>
-            <div className="flex gap-3 mt-5">
+            <div className="flex gap-2 mt-4">
               <button
                 onClick={() =>
                   setShowModal(false)
                 }
-                className="flex-1 h-10 border rounded-lg"
+                className="flex-1 h-8 border rounded-lg text-sm"
               >
                 Cancelar
               </button>
               <button
                 onClick={handlePublish}
-                className="flex-1 h-10 bg-green-600 text-white rounded-lg"
+                className="flex-1 h-8 bg-green-600 text-white rounded-lg text-sm"
               >
                 Publicar
               </button>

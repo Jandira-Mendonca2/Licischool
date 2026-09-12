@@ -26,12 +26,29 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const originalRequest = error.config;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
       const token = localStorage.getItem("token");
       if (token) {
         localStorage.removeItem("token");
       }
+      originalRequest._retry = true;
+      delete originalRequest.headers.Authorization;
+      return api(originalRequest);
     }
+
+    if (
+      error.response?.status === 403 &&
+      error.response?.data?.error?.includes("Licença expirada")
+    ) {
+      const licenca = localStorage.getItem("licenca");
+      if (licenca) {
+        localStorage.removeItem("licenca");
+      }
+      window.location.href = "/licenca-expirada";
+    }
+
     return Promise.reject(error);
   }
 );

@@ -626,7 +626,7 @@ function ExplicacoesPage() {
             (exp) => (
               <div
                 key={exp.id}
-                className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-7 hover:-translate-y-2 hover:shadow-2xl transition duration-300 border border-gray-100 dark:border-gray-700"
+                className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg p-7 hover:-translate-y-2 hover:shadow-2xl transition duration-300 border border-gray-100 dark:border-gray-700 h-full flex flex-col"
               >
                 {exp.imagem && (
                   <img
@@ -637,9 +637,10 @@ function ExplicacoesPage() {
                       exp.titulo ||
                       exp.disciplina
                     }
-                    className="w-full h-44 object-cover rounded-2xl mb-5"
+                    className="w-full aspect-video object-cover rounded-2xl mb-5"
                   />
                 )}
+                <div className="flex-1">
                 <div className="flex justify-between items-start">
                   <span className="bg-green-100 text-green-700 px-4 py-1 rounded-full text-sm font-semibold">
                     {exp.nivel}
@@ -689,6 +690,7 @@ function ExplicacoesPage() {
                     }
                   </span>
                 </div>
+                </div>
 
                 <button
                   onClick={() =>
@@ -697,7 +699,7 @@ function ExplicacoesPage() {
                       exp.vagas,
                     )
                   }
-                  className="mt-8 w-full bg-gradient-to-r from-green-700 to-lime-500 text-white py-4 rounded-xl font-semibold hover:opacity-90 transition shadow-md"
+                  className="mt-auto w-full bg-gradient-to-r from-green-700 to-lime-500 text-white py-2 rounded-lg font-semibold hover:opacity-90 transition shadow-md text-sm"
                 >
                   Reservar Vaga
                 </button>
@@ -757,8 +759,9 @@ function ExplicacoesPage() {
               .map((resumo) => (
               <div
                 key={resumo.id}
-                className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-3xl p-7 shadow-lg hover:-translate-y-2 hover:shadow-2xl transition duration-300"
+                className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-3xl p-7 shadow-lg hover:-translate-y-2 hover:shadow-2xl transition duration-300 h-full flex flex-col"
               >
+                <div className="flex-1">
                 <div className="flex justify-between items-center">
                   <span className="bg-green-100 text-green-700 px-4 py-1 rounded-full text-sm font-semibold">
                     {resumo.disciplina}
@@ -802,8 +805,9 @@ function ExplicacoesPage() {
                     }
                   </p>
                 </div>
+                </div>
 
-                <div className="flex gap-3 mt-8">
+                <div className="flex gap-3 mt-auto">
                   <a
                     href={
                       resumo.file_url
@@ -814,7 +818,7 @@ function ExplicacoesPage() {
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className={`flex-1 text-center py-3 rounded-xl font-semibold transition ${
+                    className={`flex-1 text-center py-2 rounded-lg font-semibold transition text-sm ${
                       resumo.file_url
                         ? "bg-gradient-to-r from-green-700 to-lime-500 text-white hover:opacity-90"
                         : "bg-gray-200 text-gray-500 cursor-not-allowed pointer-events-none"
@@ -831,7 +835,7 @@ function ExplicacoesPage() {
                         : undefined
                     }
                     download
-                    className={`w-14 flex items-center justify-center rounded-xl transition ${
+                    className={`w-14 flex items-center justify-center rounded-lg transition ${
                       resumo.file_url
                         ? "border border-green-600 text-green-700 dark:text-white hover:bg-green-700 hover:text-white"
                         : "border border-gray-300 text-gray-400 cursor-not-allowed pointer-events-none"
@@ -1469,7 +1473,7 @@ z-50
     flex
     flex-col
     md:flex-row
-    gap-4
+    gap-3
     "
             >
               <button
@@ -1478,9 +1482,9 @@ z-50
                 }
                 className="
     flex-1
-    py-3
+    py-1.5
     border
-    rounded-xl
+    rounded-lg
     "
               >
                 Cancelar
@@ -1492,17 +1496,18 @@ z-50
                 }
                 className="
     flex-1
-    py-3
+    py-1.5
     bg-gradient-to-r
     from-green-700
     to-lime-500
     text-white
-    rounded-xl
+    rounded-lg
     "
               >
                 Publicar
               </button>
             </div>
+
           </div>
         </div>
       )}
@@ -1925,14 +1930,14 @@ z-50
               </div>
             </div>
 
-            <div className="flex gap-4 mt-8">
+            <div className="flex gap-3 mt-6">
               <button
                 onClick={() =>
                   setShowResumoModal(
                     false,
                   )
                 }
-                className="flex-1 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
+                className="flex-1 py-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
               >
                 Cancelar
               </button>
@@ -1940,7 +1945,7 @@ z-50
                 onClick={
                   handleAddResumo
                 }
-                className="flex-1 py-3 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-xl hover:opacity-95 transition font-semibold"
+                className="flex-1 py-1.5 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-lg hover:opacity-95 transition font-semibold"
               >
                 Submeter
               </button>

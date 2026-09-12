@@ -6,7 +6,9 @@ from decimal import Decimal
 from api.models import Competition, Inquerito, LostFoundItem, Monografia
 
 # from django.contrib.auth.models import User
+from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.mail import send_mail
 from django.db.models import Q
 from django.utils import timezone
 
@@ -35,6 +37,8 @@ from .models import (
     Categoria,
     CustomUser,
     Explicacao,
+    Instituicao,
+    Licenca,
     Localizacao,
     Publicacao,
     School,
@@ -46,6 +50,8 @@ from .serializers import (
     CategoriaSerializer,
     DashboardUserSerializer,
     ExplicacaoSerializer,
+    InstituicaoSerializer,
+    LicencaSerializer,
     LocalizacaoSerializer,
     PublicationSerializer,
     SchoolSerializer,
@@ -57,6 +63,13 @@ from .serializers import (
 )
 
 User = get_user_model()
+
+
+def filter_por_instituicao(request, queryset):
+    instituicao = getattr(request.user, "instituicao", None)
+    if instituicao:
+        return queryset.filter(instituicao=instituicao)
+    return queryset
 
 
 def generate_otp():
@@ -128,6 +141,19 @@ class LoginView(APIView):
                 user=user, code=code, expires_at=timezone.now() + timedelta(minutes=5)
             )
 
+            print(f"OTP para {user.email}: {code}")
+
+            try:
+                send_mail(
+                    "Código OTP - LiciSchool",
+                    f"O seu código de verificação OTP é: {code}\n\nEste código expira em 5 minutos.",
+                    settings.DEFAULT_FROM_EMAIL,
+                    [user.email],
+                    fail_silently=False,
+                )
+            except Exception:
+                pass
+
             return Response({"requires_otp": True, "user_id": user.id})
 
         except User.DoesNotExist:
@@ -189,13 +215,29 @@ class VerifyOTPView(APIView):
             otp.is_used = True
             otp.save()
 
-            refresh = RefreshToken.for_user(otp.user)
+            user = otp.user
+            refresh = RefreshToken.for_user(user)
+
+            licenca_data = None
+            if user.instituicao:
+                try:
+                    licenca = user.instituicao.licenca
+                    licenca_data = {
+                        "instituicao": user.instituicao.nome,
+                        "ativa": licenca.ativa,
+                        "expira_em": licenca.data_fim.isoformat(),
+                        "plano": licenca.plano,
+                    }
+                except Exception:
+                    pass
+
             return Response(
                 {
                     "message": "OTP verificado com sucesso",
                     "refresh": str(refresh),
                     "access": str(refresh.access_token),
-                    "role": otp.user.role,
+                    "role": user.role,
+                    "licenca": licenca_data,
                 }
             )
 
@@ -268,30 +310,39 @@ class DashboardStatsView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        total_publications = (
-            Publicacao.objects.filter(is_deleted=False).count()
-            + Competition.objects.filter(is_deleted=False).count()
-            + Inquerito.objects.filter(is_deleted=False).count()
-            + LostFoundItem.objects.filter(is_deleted=False).count()
-            + Monografia.objects.filter(is_deleted=False).count()
-        )
+        instituicao = getattr(request.user, "instituicao", None)
+
+        def ucount(**kw):
+            qs = User.objects.filter(is_deleted=False, **kw)
+            if instituicao:
+                qs = qs.filter(instituicao=instituicao)
+            return qs.count()
+
+        def pcount(model, **kw):
+            qs = model.objects.filter(is_deleted=False, **kw)
+            if instituicao and issubclass(model, Publicacao):
+                user_ids = User.objects.filter(
+                    instituicao=instituicao, is_deleted=False
+                ).values_list("id", flat=True)
+                qs = qs.filter(utilizador_id__in=list(user_ids))
+            return qs.count()
 
         return Response(
             {
-                "students": User.objects.filter(
-                    role="student", is_deleted=False
-                ).count(),
-                "teachers": User.objects.filter(
-                    role="teacher", is_deleted=False
-                ).count(),
-                "admins": User.objects.filter(role="admin", is_deleted=False).count(),
-                "tutors": User.objects.filter(
-                    role="teacher", is_tutor=True, is_deleted=False
-                ).count(),
-                "publications": total_publications,
-                "explicacoes": Explicacao.objects.filter(is_deleted=False).count(),
-                "vendas": Venda.objects.filter(is_deleted=False).count(),
-                "alugueis": Aluguel.objects.filter(is_deleted=False).count(),
+                "students": ucount(role="student"),
+                "teachers": ucount(role="teacher"),
+                "admins": ucount(role="admin"),
+                "tutors": ucount(role="teacher", is_tutor=True),
+                "publications": (
+                    pcount(Publicacao)
+                    + Competition.objects.filter(is_deleted=False).count()
+                    + Inquerito.objects.filter(is_deleted=False).count()
+                    + LostFoundItem.objects.filter(is_deleted=False).count()
+                    + Monografia.objects.filter(is_deleted=False).count()
+                ),
+                "explicacoes": pcount(Explicacao),
+                "vendas": pcount(Venda),
+                "alugueis": pcount(Aluguel),
                 "competicoes": Competition.objects.filter(is_deleted=False).count(),
                 "inqueritos": Inquerito.objects.filter(is_deleted=False).count(),
                 "perdidos_achados": LostFoundItem.objects.filter(
@@ -319,10 +370,9 @@ class RecentPublicationsView(APIView):
 
 class RecentUsersView(APIView):
     def get(self, request):
-
-        # User = get_user_model()
-
-        users = User.objects.filter(is_deleted=False).order_by("-date_joined")[:10]
+        users = filter_por_instituicao(
+            request, User.objects.filter(is_deleted=False)
+        ).order_by("-date_joined")[:10]
 
         return Response(
             [
@@ -336,11 +386,10 @@ class StudentListView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-
-        students = User.objects.filter(role="student", is_deleted=False)
-
-        serializer = DashboardUserSerializer(students, many=True)
-
+        qs = filter_por_instituicao(
+            request, User.objects.filter(role="student", is_deleted=False)
+        )
+        serializer = DashboardUserSerializer(qs, many=True)
         return Response(serializer.data)
 
 
@@ -348,11 +397,10 @@ class TeacherListView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-
-        teachers = User.objects.filter(role="teacher", is_deleted=False)
-
-        serializer = DashboardUserSerializer(teachers, many=True)
-
+        qs = filter_por_instituicao(
+            request, User.objects.filter(role="teacher", is_deleted=False)
+        )
+        serializer = DashboardUserSerializer(qs, many=True)
         return Response(serializer.data)
 
 
@@ -360,11 +408,10 @@ class AdminListView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-
-        admins = User.objects.filter(role="admin", is_deleted=False)
-
-        serializer = DashboardUserSerializer(admins, many=True)
-
+        qs = filter_por_instituicao(
+            request, User.objects.filter(role="admin", is_deleted=False)
+        )
+        serializer = DashboardUserSerializer(qs, many=True)
         return Response(serializer.data)
 
 
@@ -398,15 +445,25 @@ class ActivityListView(APIView):
 
 
 class UserListAPIView(generics.ListAPIView):
-    queryset = CustomUser.objects.filter(is_deleted=False).order_by("-date_joined")
     serializer_class = DashboardUserSerializer
     permission_classes = [AllowAny]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["username", "email", "role", "school_nome", "studentNumber", "workerNumber"]
+
+    def get_queryset(self):
+        qs = CustomUser.objects.filter(is_deleted=False).order_by("-date_joined")
+        return filter_por_instituicao(self.request, qs)
 
 
 class DeletedUserListAPIView(generics.ListAPIView):
-    queryset = CustomUser.objects.filter(is_deleted=True).order_by("-deleted_at")
     serializer_class = DashboardUserSerializer
     permission_classes = [AllowAny]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["username", "email", "role", "school_nome", "studentNumber", "workerNumber"]
+
+    def get_queryset(self):
+        qs = CustomUser.objects.filter(is_deleted=True).order_by("-deleted_at")
+        return filter_por_instituicao(self.request, qs)
 
 
 class UserRestoreAPIView(APIView):
@@ -428,9 +485,12 @@ class UserRestoreAPIView(APIView):
 
 
 class UserDetailUpdateAPIView(generics.RetrieveUpdateAPIView):
-    queryset = CustomUser.objects.filter(is_deleted=False)
     serializer_class = UserSerializer
     permission_classes = [AllowAny]
+
+    def get_queryset(self):
+        qs = CustomUser.objects.filter(is_deleted=False)
+        return filter_por_instituicao(self.request, qs)
 
     def patch(self, request, *args, **kwargs):
         kwargs["partial"] = True
@@ -515,13 +575,21 @@ class PublicationListCreateView(APIView):
         scope = (request.query_params.get("scope") or "active").strip().lower()
         deleted_only = scope == "deleted"
 
+        instituicao = getattr(request.user, "instituicao", None)
+        inst_user_ids = None
+        if instituicao:
+            inst_user_ids = list(
+                User.objects.filter(
+                    instituicao=instituicao, is_deleted=False
+                ).values_list("id", flat=True)
+            )
+
         items = []
 
-        for obj in (
-            Publicacao.objects.select_related("utilizador", "categoria")
-            .prefetch_related("tags")
-            .filter(is_deleted=deleted_only)
-        ):
+        pub_qs = Publicacao.objects.select_related("utilizador", "categoria").prefetch_related("tags")
+        if inst_user_ids is not None:
+            pub_qs = pub_qs.filter(utilizador_id__in=inst_user_ids)
+        for obj in pub_qs.filter(is_deleted=deleted_only):
             tipo_model = obj.__class__.__name__.lower()
             tipo = {
                 "explicacao": "explicacao",
@@ -818,6 +886,18 @@ class SchoolViewSet(viewsets.ModelViewSet):
     permission_classes = [AllowAny]
 
 
+class InstituicaoViewSet(viewsets.ModelViewSet):
+    queryset = Instituicao.objects.all().order_by("nome")
+    serializer_class = InstituicaoSerializer
+    permission_classes = [AllowAny]
+
+
+class LicencaViewSet(viewsets.ModelViewSet):
+    queryset = Licenca.objects.select_related("instituicao").all().order_by("-data_fim")
+    serializer_class = LicencaSerializer
+    permission_classes = [AllowAny]
+
+
 class CategoriaViewSet(viewsets.ModelViewSet):
     queryset = Categoria.objects.all().order_by("name")
     serializer_class = CategoriaSerializer
@@ -863,8 +943,11 @@ class DashboardChartsView(APIView):
     def get(self, request):
         from django.db.models import Count
 
+        users_qs = filter_por_instituicao(
+            request, User.objects.filter(is_deleted=False)
+        )
         users_por_role = (
-            User.objects.filter(is_deleted=False)
+            users_qs
             .values("role")
             .annotate(total=Count("id"))
             .order_by("role")
@@ -904,6 +987,31 @@ class DashboardChartsView(APIView):
                 "publications_by_category": categorias_chart,
             }
         )
+
+
+class TutorProfileView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        if not request.user.is_authenticated:
+            return Response({"error": "Autenticação necessária"}, status=401)
+        tutor = Tutor.objects.filter(user=request.user).first()
+        if not tutor:
+            return Response({"error": "Perfil de tutor não encontrado"}, status=404)
+        serializer = TutorSerializer(tutor)
+        return Response(serializer.data)
+
+    def patch(self, request):
+        if not request.user.is_authenticated:
+            return Response({"error": "Autenticação necessária"}, status=401)
+        tutor = Tutor.objects.filter(user=request.user).first()
+        if not tutor:
+            return Response({"error": "Perfil de tutor não encontrado"}, status=404)
+        serializer = TutorSerializer(tutor, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=400)
 
 
     #   class VerifyOTPView(APIView):

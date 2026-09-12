@@ -343,7 +343,7 @@ function PerdidosAchadosPage() {
             (item) => (
               <div
                 key={item.id}
-                className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg overflow-hidden hover:-translate-y-2 hover:shadow-2xl transition duration-300 border border-gray-100 dark:border-gray-700"
+                className="bg-white dark:bg-gray-800 rounded-3xl shadow-lg overflow-hidden hover:-translate-y-2 hover:shadow-2xl transition duration-300 border border-gray-100 dark:border-gray-700 h-full flex flex-col"
               >
                 {item.imagem && (
                   <img
@@ -351,11 +351,12 @@ function PerdidosAchadosPage() {
                       item.imagem,
                     )}
                     alt={item.titulo}
-                    className="w-full h-56 object-cover"
+                    className="w-full aspect-video object-cover"
                   />
                 )}
 
-                <div className="p-7">
+                <div className="p-7 flex-1 flex flex-col">
+                  <div className="flex-1">
                   <div className="flex justify-between items-center">
                     <span className="bg-red-100 text-red-700 px-4 py-1 rounded-full text-sm font-semibold">
                       Perdido
@@ -406,10 +407,11 @@ function PerdidosAchadosPage() {
                       {item.onde}
                     </p>
                   </div>
+                  </div>
 
                   <a
                     href={`tel:${item.contacto}`}
-                    className="mt-8 block text-center bg-gradient-to-r from-green-700 to-lime-500 text-white py-4 rounded-xl font-semibold hover:opacity-90 transition"
+                    className="mt-auto block text-center bg-gradient-to-r from-green-700 to-lime-500 text-white py-2 rounded-lg font-semibold hover:opacity-90 transition text-sm"
                   >
                     Entrar em Contacto
                   </a>
@@ -436,91 +438,93 @@ function PerdidosAchadosPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredAchados.map(
               (item) => (
-                <div
-                  key={item.id}
-                  className="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg overflow-hidden hover:-translate-y-2 hover:shadow-2xl transition duration-300 border border-gray-200 dark:border-gray-700"
-                >
-                  {item.imagem && (
-                    <img
-                      src={toMediaUrl(
-                        item.imagem,
-                      )}
-                      alt={item.titulo}
-                      className="w-full h-56 object-cover"
-                    />
-                  )}
+              <div
+                key={item.id}
+                className="bg-gray-50 dark:bg-gray-800 rounded-3xl shadow-lg overflow-hidden hover:-translate-y-2 hover:shadow-2xl transition duration-300 border border-gray-200 dark:border-gray-700 h-full flex flex-col"
+              >
+                {item.imagem && (
+                  <img
+                    src={toMediaUrl(
+                      item.imagem,
+                    )}
+                    alt={item.titulo}
+                    className="w-full aspect-video object-cover"
+                  />
+                )}
 
-                  <div className="p-7">
-                    <div className="flex justify-between items-center">
-                      <span className="bg-green-100 text-green-700 px-4 py-1 rounded-full text-sm font-semibold">
-                        Encontrado
-                      </span>
-                      <span className="bg-blue-100 text-blue-700 px-4 py-1 rounded-full text-sm font-bold">
-                        Disponível
+                <div className="p-7 flex-1 flex flex-col">
+                  <div className="flex-1">
+                  <div className="flex justify-between items-center">
+                    <span className="bg-green-100 text-green-700 px-4 py-1 rounded-full text-sm font-semibold">
+                      Encontrado
+                    </span>
+                    <span className="bg-blue-100 text-blue-700 px-4 py-1 rounded-full text-sm font-bold">
+                      Disponível
+                    </span>
+                  </div>
+
+                  <h3 className="text-2xl font-bold mt-6 text-gray-800 dark:text-white">
+                    {item.titulo}
+                  </h3>
+
+                  <p className="mt-4 text-gray-600 dark:text-gray-300 text-sm">
+                    {item.descricao}
+                  </p>
+
+                  <div className="mt-6 space-y-4 text-sm">
+                    <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300">
+                      <FaMapMarkerAlt className="text-green-700" />
+                      <span>
+                        {item.local}
                       </span>
                     </div>
 
-                    <h3 className="text-2xl font-bold mt-6 text-gray-800 dark:text-white">
-                      {item.titulo}
-                    </h3>
+                    <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300">
+                      <FaCalendarAlt className="text-green-700" />
+                      <span>
+                        {item.data}
+                      </span>
+                    </div>
 
-                    <p className="mt-4 text-gray-600 dark:text-gray-300 text-sm">
-                      {item.descricao}
-                    </p>
+                    <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300">
+                      <FaPhoneAlt className="text-green-700" />
+                      <span>
+                        {
+                          item.contacto
+                        }
+                      </span>
+                    </div>
 
-                    <div className="mt-6 space-y-4 text-sm">
-                      <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300">
-                        <FaMapMarkerAlt className="text-green-700" />
-                        <span>
-                          {item.local}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300">
-                        <FaCalendarAlt className="text-green-700" />
-                        <span>
-                          {item.data}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300">
-                        <FaPhoneAlt className="text-green-700" />
-                        <span>
-                          {
-                            item.contacto
-                          }
-                        </span>
-                      </div>
-
-                      {item.devolucao && (
-                        <p className="text-gray-600 dark:text-gray-300">
-                          <strong>
-                            Quando
-                            devolver:
-                          </strong>{" "}
-                          {
-                            item.devolucao
-                          }
-                        </p>
-                      )}
-
+                    {item.devolucao && (
                       <p className="text-gray-600 dark:text-gray-300">
                         <strong>
-                          Onde
-                          encontrar:
+                          Quando
+                          devolver:
                         </strong>{" "}
-                        {item.onde}
+                        {
+                          item.devolucao
+                        }
                       </p>
-                    </div>
+                    )}
 
-                    <a
-                      href={`tel:${item.contacto}`}
-                      className="mt-8 block text-center border border-green-600 text-green-700 dark:text-white py-4 rounded-xl font-semibold hover:bg-green-700 hover:text-white transition"
-                    >
-                      Contactar Pessoa
-                    </a>
+                    <p className="text-gray-600 dark:text-gray-300">
+                      <strong>
+                        Onde
+                        encontrar:
+                      </strong>{" "}
+                      {item.onde}
+                    </p>
                   </div>
+                  </div>
+
+                  <a
+                    href={`tel:${item.contacto}`}
+                    className="mt-auto block text-center border border-green-600 text-green-700 dark:text-white py-2 rounded-lg font-semibold hover:bg-green-700 hover:text-white transition text-sm"
+                  >
+                    Contactar Pessoa
+                  </a>
                 </div>
+              </div>
               ),
             )}
           </div>
@@ -787,18 +791,20 @@ function PerdidosAchadosPage() {
               </div>
             </div>
 
-            <div className="flex gap-4 mt-8">
+            <div className="flex gap-3 mt-6 justify-around items-center">
               <button
                 onClick={() =>
                   setShowModal(false)
                 }
-                className="flex-1 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
+                // className="flex-1 py-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
+                className=" ml-2 mb-2 px-20 py-3 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
               >
                 Cancelar
               </button>
               <button
                 onClick={handlePublish}
-                className="flex-1 py-3 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-xl hover:opacity-95 transition font-semibold"
+                // className="flex-1 py-1.5 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-lg hover:opacity-95 transition font-semibold"
+                className="ml-2 mb-2 px-20 py-3 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-xl hover:opacity-95 transition font-semibold"
               >
                 Publicar
               </button>

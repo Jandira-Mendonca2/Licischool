@@ -8,6 +8,8 @@ from .models import (
     Aluguel,
     Categoria,
     Explicacao,
+    Instituicao,
+    Licenca,
     Localizacao,
     Publicacao,
     School,
@@ -113,6 +115,30 @@ class SchoolSerializer(serializers.ModelSerializer):
         fields = ["id", "nome"]
 
 
+class LicencaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Licenca
+        fields = [
+            "id",
+            "instituicao",
+            "codigo",
+            "plano",
+            "data_inicio",
+            "data_fim",
+            "ativa",
+            "valida",
+        ]
+        read_only_fields = ["codigo", "valida"]
+
+
+class InstituicaoSerializer(serializers.ModelSerializer):
+    licenca = LicencaSerializer(read_only=True)
+
+    class Meta:
+        model = Instituicao
+        fields = ["id", "nome", "email", "telefone", "licenca"]
+
+
 def resolve_school_name(value):
     if value in (None, ""):
         return None
@@ -157,6 +183,7 @@ class UserSerializer(serializers.ModelSerializer):
             "is_tutor",
             "anoTutoria",
             "school_nome",
+            "instituicao",
             "is_deleted",
             "deleted_at",
         ]
@@ -167,6 +194,7 @@ class UserSerializer(serializers.ModelSerializer):
             "is_tutor": {"required": False},
             "anoTutoria": {"required": False},
             "school": {"required": False},
+            "instituicao": {"required": False},
             "foto_perfil": {"required": False},
         }
 
@@ -684,6 +712,9 @@ class ExplicacaoSerializer(PublicationMutationMixin, serializers.ModelSerializer
 
 class DashboardUserSerializer(serializers.ModelSerializer):
     school_nome = serializers.CharField(source="school.nome", read_only=True)
+    instituicao_nome = serializers.CharField(
+        source="instituicao.nome", read_only=True
+    )
 
     class Meta:
         model = User
@@ -700,6 +731,8 @@ class DashboardUserSerializer(serializers.ModelSerializer):
             "foto_perfil",
             "school",
             "school_nome",
+            "instituicao",
+            "instituicao_nome",
             "is_tutor",
             "anoTutoria",
             "is_deleted",

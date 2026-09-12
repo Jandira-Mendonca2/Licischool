@@ -328,7 +328,7 @@ function CompeticoesPage() {
           {filtered.map((c) => (
             <div
               key={c.id}
-              className="bg-white dark:bg-gray-800 rounded-3xl p-7 shadow-lg hover:-translate-y-2 transition border border-gray-100 dark:border-gray-700"
+              className="bg-white dark:bg-gray-800 rounded-3xl p-7 shadow-lg hover:-translate-y-2 transition border border-gray-100 dark:border-gray-700 h-full flex flex-col"
             >
               {c.imagem && (
                 <img
@@ -336,10 +336,11 @@ function CompeticoesPage() {
                     c.imagem,
                   )}
                   alt={c.title}
-                  className="w-full h-44 object-cover rounded-2xl mb-5"
+                  className="w-full aspect-video object-cover rounded-2xl mb-5"
                 />
               )}
 
+              <div className="flex-1">
               <h3 className="text-2xl font-bold text-gray-800 dark:text-white">
                 {c.title}
               </h3>
@@ -407,8 +408,9 @@ function CompeticoesPage() {
                   Prémio: {c.premio}
                 </p>
               </div>
+              </div>
 
-              <button className="mt-6 w-full bg-gradient-to-r from-green-700 to-lime-500 text-white py-3 rounded-xl font-semibold hover:opacity-90 transition">
+              <button className="mt-auto w-full bg-gradient-to-r from-green-700 to-lime-500 text-white py-2 rounded-lg font-semibold hover:opacity-90 transition text-sm">
                 Participar
               </button>
             </div>
@@ -757,12 +759,12 @@ function CompeticoesPage() {
               </div>
             </div>
 
-            <div className="flex gap-4 mt-8">
+            <div className="flex gap-3 mt-6">
               <button
                 onClick={() =>
                   setShowModal(false)
                 }
-                className="flex-1 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
+                className="flex-1 py-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
               >
                 Cancelar
               </button>
@@ -770,7 +772,7 @@ function CompeticoesPage() {
                 onClick={
                   handleAddCompeticao
                 }
-                className="flex-1 py-3 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-xl hover:opacity-95 transition font-semibold"
+                className="flex-1 py-1.5 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-lg hover:opacity-95 transition font-semibold"
               >
                 Publicar
               </button>

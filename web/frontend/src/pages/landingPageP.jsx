@@ -180,12 +180,12 @@ function LandingPageP() {
                   src={toMediaUrl(pub.imagem)}
                   className="
             w-full
-            h-48
+            aspect-video
             object-cover
             "
                 />
               ) : (
-                <div className="w-full h-48 bg-gradient-to-br from-green-100 via-lime-100 to-slate-100 flex items-center justify-center text-sm font-medium text-slate-500">
+                <div className="w-full aspect-video bg-gradient-to-br from-green-100 via-lime-100 to-slate-100 flex items-center justify-center text-sm font-medium text-slate-500">
                   Sem imagem
                 </div>
               )}

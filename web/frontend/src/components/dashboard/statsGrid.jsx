@@ -12,17 +12,28 @@ import { getStats } from "../../services/dashboardService.js";
 function StatsGrid() {
   const [stats, setStats] =
     useState(null);
+  const [erro, setErro] =
+    useState(false);
 
   useEffect(() => {
     getStats()
       .then((res) => setStats(res.data))
-      .catch((err) =>
+      .catch((err) => {
         console.error(
           "Erro ao carregar stats",
           err,
-        ),
-      );
+        );
+        setErro(true);
+      });
   }, []);
+
+  if (erro) {
+    return (
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 text-red-500 dark:text-red-400">
+        Erro ao carregar estatísticas. Verifica se o servidor está a correr.
+      </div>
+    );
+  }
 
   if (!stats) {
     return (

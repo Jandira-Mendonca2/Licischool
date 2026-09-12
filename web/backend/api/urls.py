@@ -28,6 +28,10 @@ router.register("tutores", TutorViewSet)
 
 
 router.register(r"schools", UserViews.SchoolViewSet)
+ 
+router.register(r"instituicoes", UserViews.InstituicaoViewSet)
+
+router.register(r"licencas", UserViews.LicencaViewSet)
 
 router.register(r"categorias", UserViews.CategoriaViewSet)
 
@@ -66,4 +70,5 @@ urlpatterns = [
     path("users/", UserViews.UserListAPIView.as_view()),
     path("dashboard/users/", UserViews.DashboardUsersView.as_view()),
     path("dashboard/charts/", UserViews.DashboardChartsView.as_view()),
+    path("tutor/perfil/", UserViews.TutorProfileView.as_view()),
 ]

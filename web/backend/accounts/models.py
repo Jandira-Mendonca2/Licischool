@@ -1,5 +1,6 @@
 import re
-from datetime import timedelta
+import uuid
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -7,6 +8,46 @@ from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+
+
+PLANOS = {
+    "BASICO": {"max_estudantes": 500, "max_uploads": 1000, "label": "Básico"},
+    "PREMIUM": {"max_estudantes": 5000, "max_uploads": 10000, "label": "Premium"},
+    "ENTERPRISE": {"max_estudantes": None, "max_uploads": None, "label": "Enterprise"},
+}
+
+PLANO_CHOICES = [(k, v["label"]) for k, v in PLANOS.items()]
+
+
+class Instituicao(models.Model):
+    nome = models.CharField(max_length=200)
+    email = models.EmailField(unique=True)
+    telefone = models.CharField(max_length=20, blank=True, null=True)
+
+    def __str__(self):
+        return self.nome
+
+
+class Licenca(models.Model):
+    instituicao = models.OneToOneField(
+        Instituicao, on_delete=models.CASCADE, related_name="licenca"
+    )
+    codigo = models.CharField(
+        max_length=50, unique=True, default=uuid.uuid4
+    )
+    plano = models.CharField(
+        max_length=50, choices=PLANO_CHOICES, default="BASICO"
+    )
+    data_inicio = models.DateField()
+    data_fim = models.DateTimeField()
+    ativa = models.BooleanField(default=True)
+
+    @property
+    def valida(self):
+        return self.ativa and self.data_fim >= timezone.now()
+
+    def __str__(self):
+        return f"{self.instituicao.nome} - {self.plano}"
 
 
 class School(models.Model):
@@ -57,6 +98,9 @@ class CustomUser(AbstractUser):
     descricao = models.CharField(max_length=100, blank=True, null=True)
     anoTutoria = models.PositiveIntegerField(null=True, blank=True)
 
+    instituicao = models.ForeignKey(
+        Instituicao, on_delete=models.SET_NULL, null=True, blank=True
+    )
     is_tutor = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
     deleted_at = models.DateTimeField(null=True, blank=True)

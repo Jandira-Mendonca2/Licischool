@@ -96,6 +96,7 @@ import AlugueisPage from "./pages/alugueisPage";
 import InqueritosPage from "./pages/inqueritosPage";
 import Cadastro from "./pages/cadastro";
 import PublicacoesPage from "./components/dashboard/publicacoesPage";
+import LicencaExpirada from "./pages/licencaExpirada";
 
 function App() {
   useEffect(() => {
@@ -168,6 +169,10 @@ function App() {
         <Route
           path="/dashboard/publicacoes"
           element={<PublicacoesPage />}
+        />
+        <Route
+          path="/licenca-expirada"
+          element={<LicencaExpirada />}
         />
       </Routes>
     </BrowserRouter>

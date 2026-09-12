@@ -27,7 +27,7 @@ import {
   IoMdSettings,
 } from "react-icons/io";
 import { FaChevronDown } from "react-icons/fa6";
-import { MdOutlinePublishedWithChanges } from "react-icons/md";
+import { MdOutlinePublishedWithChanges, MdVerified, MdPerson } from "react-icons/md";
 
 // const menuItems=[
 //     {
@@ -110,6 +110,12 @@ const menuItems = [
   },
 
   {
+    id: "licencas",
+    label: "Licenças",
+    icon: MdVerified,
+  },
+
+  {
     id: "all-users",
     label: "Usuários",
     icon: FaUserCircle,
@@ -149,6 +155,12 @@ const menuItems = [
     ],
   },
   {
+    id: "tutor-perfil",
+    label: "Meu Perfil",
+    icon: MdPerson,
+  },
+
+  {
     id: "landingPageP",
     label: "Inicio",
     icon: MdLogout,
@@ -163,6 +175,7 @@ function Sidebar({
   user,
 }) {
   const navigate = useNavigate();
+  const licenca = JSON.parse(localStorage.getItem("licenca") || "null");
   // const [expandedItems, setExpandedItems] = useState(new Set(["analytics"]));
   const [
     expandedItems,
@@ -183,7 +196,7 @@ function Sidebar({
   };
   return (
     <div
-      className={`${collapsed ? "w-20" : "w-72"} transition-all duration-300 ease-in-out bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-r border-slate-200/50 dark:border-slate-700/50 flex flex-col relative z-10`}
+      className={`${collapsed ? "w-16 md:w-20" : "w-60 md:w-72"} transition-all duration-300 ease-in-out bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-r border-slate-200/50 dark:border-slate-700/50 flex flex-col relative z-10`}
     >
       {/* logo */}
       <div className="p-6 border-b border-slate-200/50 dark:border-slate-700/50">
@@ -199,10 +212,18 @@ function Sidebar({
               <h1 className="text-xl font-bold text-green-400 dark:text-white">
                 LiciSchool
               </h1>
-              <p className="text-xl text-green-300 dark:text-green-400">
-                Painel do Administrador
+              <p className="text-sm text-green-300 dark:text-green-400 truncate">
+                {licenca?.instituicao || "Painel do Administrador"}
               </p>
+              {licenca && (
+                <p className="text-xs text-slate-400 dark:text-slate-500 truncate">
+                  {licenca.plano} — expira {new Date(licenca.expira_em).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                </p>
+              )}
             </div>
+          )}
+          {collapsed && licenca && (
+            <div className="w-2 h-2 rounded-full bg-green-500 mx-auto mt-1" title={`${licenca.instituicao} - ${licenca.plano}`} />
           )}
         </div>
       </div>

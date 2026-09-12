@@ -326,7 +326,7 @@ function InqueritosPage() {
             return (
               <div
                 key={item.id}
-                className="bg-white dark:bg-gray-800 rounded-3xl p-8 shadow-lg border border-gray-100 dark:border-gray-700 hover:shadow-xl transition-all duration-300"
+                className="bg-white dark:bg-gray-800 rounded-3xl p-8 shadow-lg border border-gray-100 dark:border-gray-700 hover:shadow-xl transition-all duration-300 h-full flex flex-col"
               >
                 {item.imagem && (
                   <img
@@ -334,9 +334,10 @@ function InqueritosPage() {
                       item.imagem,
                     )}
                     alt={item.question}
-                    className="w-full h-44 object-cover rounded-2xl mb-5"
+                    className="w-full aspect-video object-cover rounded-2xl mb-5"
                   />
                 )}
+                <div className="flex-1">
                 <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">
                   {item.question}
                 </h3>
@@ -380,7 +381,7 @@ function InqueritosPage() {
                             "option1",
                           )
                         }
-                        className="w-full h-12 border border-gray-300 dark:border-gray-600 hover:border-green-600 hover:bg-green-50 dark:hover:bg-green-950/20 text-gray-700 dark:text-gray-200 font-semibold rounded-xl text-left px-4 transition"
+                        className="w-full h-10 border border-gray-300 dark:border-gray-600 hover:border-green-600 hover:bg-green-50 dark:hover:bg-green-950/20 text-gray-700 dark:text-gray-200 font-semibold rounded-lg text-left px-4 transition text-sm"
                       >
                         {item.option1}
                       </button>
@@ -420,7 +421,7 @@ function InqueritosPage() {
                             "option2",
                           )
                         }
-                        className="w-full h-12 border border-gray-300 dark:border-gray-600 hover:border-green-600 hover:bg-green-50 dark:hover:bg-green-950/20 text-gray-700 dark:text-gray-200 font-semibold rounded-xl text-left px-4 transition"
+                        className="w-full h-10 border border-gray-300 dark:border-gray-600 hover:border-green-600 hover:bg-green-50 dark:hover:bg-green-950/20 text-gray-700 dark:text-gray-200 font-semibold rounded-lg text-left px-4 transition text-sm"
                       >
                         {item.option2}
                       </button>
@@ -466,7 +467,7 @@ function InqueritosPage() {
                               "option3",
                             )
                           }
-                          className="w-full h-12 border border-gray-300 dark:border-gray-600 hover:border-green-600 hover:bg-green-50 dark:hover:bg-green-950/20 text-gray-700 dark:text-gray-200 font-semibold rounded-xl text-left px-4 transition"
+                          className="w-full h-10 border border-gray-300 dark:border-gray-600 hover:border-green-600 hover:bg-green-50 dark:hover:bg-green-950/20 text-gray-700 dark:text-gray-200 font-semibold rounded-lg text-left px-4 transition text-sm"
                         >
                           {item.option3}
                         </button>
@@ -513,7 +514,7 @@ function InqueritosPage() {
                               "option4",
                             )
                           }
-                          className="w-full h-12 border border-gray-300 dark:border-gray-600 hover:border-green-600 hover:bg-green-50 dark:hover:bg-green-950/20 text-gray-700 dark:text-gray-200 font-semibold rounded-xl text-left px-4 transition"
+                          className="w-full h-10 border border-gray-300 dark:border-gray-600 hover:border-green-600 hover:bg-green-50 dark:hover:bg-green-950/20 text-gray-700 dark:text-gray-200 font-semibold rounded-lg text-left px-4 transition text-sm"
                         >
                           {item.option4}
                         </button>
@@ -522,7 +523,8 @@ function InqueritosPage() {
                   )}
                 </div>
 
-                <div className="mt-6 flex items-center justify-between text-xs text-gray-400">
+                </div>
+                <div className="mt-auto flex items-center justify-between text-xs text-gray-400">
                   <span className="flex items-center gap-1">
                     <FaUsers />{" "}
                     {totalVotes} votos
@@ -747,12 +749,13 @@ function InqueritosPage() {
               </div>
             </div>
 
-            <div className="flex gap-4 mt-8">
+            <div className="flex gap-3 mt-6 items-center justify-around">
               <button
                 onClick={() =>
                   setShowModal(false)
                 }
-                className="flex-1 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
+                // className="flex-1 py-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
+                className=" ml-2 mb-2 px-20 py-3 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
               >
                 Cancelar
               </button>
@@ -760,7 +763,9 @@ function InqueritosPage() {
                 onClick={
                   handleCreateInquerito
                 }
-                className="flex-1 py-3 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-xl hover:opacity-95 transition font-semibold shadow-lg"
+                // className="flex-1 py-1.5 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-lg hover:opacity-95 transition font-semibold shadow-lg"
+                className="ml-2 mb-2 px-20 py-3 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-xl hover:opacity-95 transition font-semibold"
+                
               >
                 Publicar
               </button>

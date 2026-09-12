@@ -206,6 +206,7 @@ const Login = () => {
         "token",
         data.access,
       );
+      localStorage.setItem("role", data.role);
 
       if (data.role === "admin") {
         navigate("/dashboard");

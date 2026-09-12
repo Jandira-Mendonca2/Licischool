@@ -1,7 +1,8 @@
 import Sidebar from "../components/dashboard/sidebar";
 import Header from "../components/dashboard/header";
 import DashBoard from "../components/dashboard/dashboard";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import AllUsers from "./allUsers";
 import Student from "./student";
@@ -9,6 +10,8 @@ import Teacher from "./teacher";
 import Admin from "./admin";
 import Excluidos from "./excluidos";
 import PublicacoesPage from "../components/dashboard/publicacoesPage";
+import LicencasPage from "../components/dashboard/licencasPage";
+import TutorProfile from "../components/dashboard/tutorProfile";
 
 // // import { Sidebar } from "lucide-react";
 // import Sidebar from "../components/dashboard/sidebar";
@@ -31,6 +34,15 @@ import PublicacoesPage from "../components/dashboard/publicacoesPage";
 // import PublicacoesPage from "../components/dashboard/publicacoesPage";
 
 function Dashboard() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const role = localStorage.getItem("role");
+    if (role && role !== "admin") {
+      navigate("/landingPageP", { replace: true });
+    }
+  }, [navigate]);
+
   const [
     sideBarCollapsed,
     setSideBarCollapsed,
@@ -54,6 +66,10 @@ function Dashboard() {
     publicacoes: <PublicacoesPage />,
 
     excluidos: <Excluidos />,
+
+    licencas: <LicencasPage />,
+
+    "tutor-perfil": <TutorProfile />,
   };
 
   return (
@@ -80,10 +96,13 @@ function Dashboard() {
                 !sideBarCollapsed,
               )
             }
+            onSearchResultClick={() =>
+              setCurrentPage("all-users")
+            }
           />
 
           <main className="flex-1 overflow-y-auto">
-            <div className="p-6">
+            <div className="p-3 md:p-6">
               {pages[currentPage]}
             </div>
           </main>

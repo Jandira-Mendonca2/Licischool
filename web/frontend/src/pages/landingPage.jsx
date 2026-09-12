@@ -43,8 +43,9 @@ function LandingPage() {
       <Category />
       <Category2 />
       <Banner data={BannerData} />
-      <Products />
+      <Products/>
       <Banner data={BannerData2} />
+      
       <Tutoria />
       <Footer />
     </div>

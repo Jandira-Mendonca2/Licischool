@@ -473,11 +473,11 @@ export default function PublicacoesPage() {
                         pub.imagem,
                       )}
                       alt={pub.titulo}
-                      className="w-full h-48 object-cover"
+                      className="w-full aspect-video object-cover"
                     />
                   ) : (
-                    <div className="h-48 bg-gradient-to-r from-green-700 to-lime-500 flex items-center justify-center">
-                      <Icon className="text-white text-5xl" />
+                    <div className="aspect-video bg-gradient-to-r from-green-700 to-lime-500 flex items-center justify-center">
+                      <Icon className="text-white text-6xl" />
                     </div>
                   )}
 
@@ -544,16 +544,16 @@ export default function PublicacoesPage() {
                       )}
                     </div>
 
-                    <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <button
                         onClick={() =>
                           abrirEdicao(
                             pub,
                           )
                         }
-                        className="text-center py-3 rounded-xl border border-green-600 text-green-700 dark:text-green-300 font-semibold hover:bg-green-50 dark:hover:bg-green-950/30 transition inline-flex items-center justify-center gap-2"
+                        className="text-center py-2 rounded-lg border border-green-600 text-green-700 dark:text-green-300 text-sm font-semibold hover:bg-green-50 dark:hover:bg-green-950/30 transition inline-flex items-center justify-center gap-1"
                       >
-                        <FaEdit />{" "}
+                        <FaEdit className="text-xs" />{" "}
                         Actualizar
                       </button>
                       <button
@@ -562,9 +562,9 @@ export default function PublicacoesPage() {
                             pub,
                           )
                         }
-                        className="text-center py-3 rounded-xl border border-red-500 text-red-600 font-semibold hover:bg-red-50 dark:hover:bg-red-950/30 transition inline-flex items-center justify-center gap-2"
+                        className="text-center py-2 rounded-lg border border-red-500 text-red-600 text-sm font-semibold hover:bg-red-50 dark:hover:bg-red-950/30 transition inline-flex items-center justify-center gap-1"
                       >
-                        <FaTrashAlt />{" "}
+                        <FaTrashAlt className="text-xs" />{" "}
                         Excluir
                       </button>
                       <Link
@@ -572,7 +572,7 @@ export default function PublicacoesPage() {
                           pub.link ||
                           "/dashboard/publicacoes"
                         }
-                        className="text-center py-3 rounded-xl bg-gradient-to-r from-green-600 to-lime-500 text-white font-semibold hover:opacity-95 transition"
+                        className="text-center py-2 rounded-lg bg-gradient-to-r from-green-600 to-lime-500 text-white text-sm font-semibold hover:opacity-95 transition"
                       >
                         Abrir módulo
                       </Link>
@@ -688,7 +688,7 @@ export default function PublicacoesPage() {
                     alt={
                       selectedPublication.titulo
                     }
-                    className="w-full h-48 object-cover rounded-2xl"
+                    className="w-full aspect-video object-cover rounded-2xl"
                   />
                 )}
 

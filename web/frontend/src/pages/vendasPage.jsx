@@ -309,11 +309,11 @@ function VendasPage() {
           {filtered.map((p) => (
             <div
               key={p.id}
-              className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-md flex flex-col"
+              className="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-md flex flex-col h-full"
             >
               <img
                 src={p.imagem}
-                className="h-40 w-full object-cover"
+                className="aspect-video w-full object-cover"
               />
 
               <div className="p-5 flex flex-col flex-1">
@@ -349,7 +349,7 @@ function VendasPage() {
                     p.status !==
                     "Disponível"
                   }
-                  className="mt-4 w-full flex items-center justify-center gap-2 h-10 rounded-xl bg-green-600 text-white disabled:opacity-40"
+                  className="mt-4 w-full flex items-center justify-center gap-2 h-9 rounded-lg bg-green-600 text-white disabled:opacity-40 text-sm"
                 >
                   <FaShoppingCart />
                   Comprar / Encomendar
@@ -672,12 +672,12 @@ function VendasPage() {
               </select>
             </div>
 
-            <div className="flex gap-3 mt-5">
+            <div className="flex gap-2 mt-4">
               <button
                 onClick={() =>
                   setShowModal(false)
                 }
-                className="flex-1 h-10 border rounded-lg"
+                className="flex-1 h-8 border rounded-lg text-sm"
               >
                 Cancelar
               </button>
@@ -686,7 +686,7 @@ function VendasPage() {
                 onClick={
                   handleAddProduct
                 }
-                className="flex-1 h-10 bg-green-600 text-white rounded-lg"
+                className="flex-1 h-8 bg-green-600 text-white rounded-lg text-sm"
               >
                 Publicar
               </button>

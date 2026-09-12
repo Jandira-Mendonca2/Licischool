@@ -371,7 +371,7 @@ function TutoriaPage() {
             (mono) => (
               <div
                 key={mono.id}
-                className="bg-white rounded-3xl shadow-lg p-6 hover:-translate-y-2 hover:shadow-2xl transition"
+                className="bg-white rounded-3xl shadow-lg p-6 hover:-translate-y-2 hover:shadow-2xl transition h-full flex flex-col"
               >
                 <div className="flex justify-between items-start">
                   <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold">
@@ -390,25 +390,27 @@ function TutoriaPage() {
                       mono.imagem,
                     )}
                     alt={mono.titulo}
-                    className="w-full h-40 object-cover rounded-2xl mt-5"
+                    className="w-full aspect-video object-cover rounded-2xl mt-5"
                   />
                 )}
 
-                <h3 className="text-2xl font-bold mt-5 text-gray-800">
-                  {mono.titulo}
-                </h3>
+                <div className="flex-1">
+                  <h3 className="text-2xl font-bold mt-5 text-gray-800">
+                    {mono.titulo}
+                  </h3>
 
-                {mono.descricao && (
-                  <p className="mt-3 text-gray-600">
-                    {mono.descricao}
+                  {mono.descricao && (
+                    <p className="mt-3 text-gray-600">
+                      {mono.descricao}
+                    </p>
+                  )}
+
+                  <p className="mt-4 text-gray-600">
+                    Autor: {mono.autor}
                   </p>
-                )}
+                </div>
 
-                <p className="mt-4 text-gray-600">
-                  Autor: {mono.autor}
-                </p>
-
-                <div className="mt-6 flex gap-3">
+                <div className="mt-auto flex gap-3">
                   <a
                     href={
                       mono.file_url
@@ -419,7 +421,7 @@ function TutoriaPage() {
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className={`flex-1 text-center py-3 rounded-xl font-semibold transition ${
+                    className={`flex-1 text-center py-2 rounded-lg font-semibold transition text-sm ${
                       mono.file_url
                         ? "bg-gradient-to-r from-green-700 to-lime-500 text-white hover:opacity-90"
                         : "bg-gray-200 text-gray-500 cursor-not-allowed pointer-events-none"
@@ -436,7 +438,7 @@ function TutoriaPage() {
                         : undefined
                     }
                     download
-                    className={`w-14 flex items-center justify-center rounded-xl transition ${
+                    className={`w-14 flex items-center justify-center rounded-lg transition ${
                       mono.file_url
                         ? "border border-green-600 text-green-700 hover:bg-green-700 hover:text-white"
                         : "border border-gray-300 text-gray-400 cursor-not-allowed pointer-events-none"
@@ -523,7 +525,7 @@ function TutoriaPage() {
                       tutor.alunos,
                     )
                   }
-                  className="mt-6 w-full border border-green-600 text-green-700 py-3 rounded-xl font-semibold hover:bg-green-700 hover:text-white transition"
+                  className="mt-6 w-full border border-green-600 text-green-700 py-2 rounded-lg font-semibold hover:bg-green-700 hover:text-white text-sm transition"
                 >
                   Solicitar Tutoria
                 </button>
@@ -691,7 +693,7 @@ function TutoriaPage() {
 
               <div>
                 <label className="block text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1">
-                  Nota (0-20) *
+                  Nota (0-20)
                 </label>
                 <input
                   type="number"
@@ -755,12 +757,13 @@ function TutoriaPage() {
               </div>
             </div>
 
-            <div className="flex gap-4 mt-8">
+            <div className="flex gap-3 mt-6 justify-around items-center">
               <button
                 onClick={() =>
                   setShowModal(false)
                 }
-                className="flex-1 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
+                // className="flex-1 py-1.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
+                 className=" ml-2 mb-2 px-20 py-3 rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition font-semibold"
               >
                 Cancelar
               </button>
@@ -768,7 +771,8 @@ function TutoriaPage() {
                 onClick={
                   handleUploadMonografia
                 }
-                className="flex-1 py-3 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-xl hover:opacity-95 transition font-semibold"
+                // className="flex-1 py-1.5 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-lg hover:opacity-95 transition font-semibold"
+                 className="ml-2 mb-2 px-20 py-3 bg-gradient-to-r from-green-700 to-lime-500 text-white rounded-xl hover:opacity-95 transition font-semibold"
               >
                 Upload
               </button>

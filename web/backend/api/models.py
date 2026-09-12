@@ -166,7 +166,7 @@ class Monografia(models.Model):
     is_deleted = models.BooleanField(default=False)
     deleted_at = models.DateTimeField(null=True, blank=True)
     autor = models.CharField(max_length=200)
-    nota = models.IntegerField()
+    nota = models.IntegerField(null=True, blank=True)
     area = models.CharField(max_length=150)
     file_url = models.FileField(upload_to="monografias/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -176,6 +176,9 @@ class Monografia(models.Model):
 
 
 class Tutor(models.Model):
+    user = models.OneToOneField(
+        "accounts.CustomUser", on_delete=models.CASCADE, null=True, blank=True
+    )
     nome = models.CharField(max_length=200)
     area = models.CharField(max_length=150)
     alunos = models.IntegerField(default=0)

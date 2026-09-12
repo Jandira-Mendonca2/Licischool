@@ -5,6 +5,7 @@ import React, {
 } from "react";
 import { useNavigate } from "react-router-dom";
 import { getSchools } from "../services/schoolService";
+import api from "../services/api";
 
 function Cadastro() {
   const navigate = useNavigate();
@@ -41,6 +42,15 @@ function Cadastro() {
     loadingSchools,
     setLoadingSchools,
   ] = useState(true);
+  const [instituicoes, setInstituicoes] = useState([]);
+  const [selectedInstituicao, setSelectedInstituicao] = useState("");
+  const [newInstituicao, setNewInstituicao] = useState("");
+  const [novoInstEmail, setNovoInstEmail] = useState("");
+  const [novoInstTelefone, setNovoInstTelefone] = useState("");
+  const [licencaPlano, setLicencaPlano] = useState("BASICO");
+  const [licencaInicio, setLicencaInicio] = useState("");
+  const [licencaFim, setLicencaFim] = useState("");
+  const [loadingInst, setLoadingInst] = useState(true);
 
   useEffect(() => {
     getSchools()
@@ -60,6 +70,17 @@ function Cadastro() {
       .finally(() =>
         setLoadingSchools(false),
       );
+  }, []);
+
+  useEffect(() => {
+    api.get("instituicoes/")
+      .then((res) =>
+        setInstituicoes(res.data.results || res.data || [])
+      )
+      .catch((err) =>
+        console.error("Erro ao carregar instituições:", err)
+      )
+      .finally(() => setLoadingInst(false));
   }, []);
 
   const schoolPayload = useMemo(() => {
@@ -91,6 +112,31 @@ function Cadastro() {
           "",
         );
 
+      let instituicaoId = null;
+
+      if (role === "admin") {
+        if (selectedInstituicao === "__new__") {
+          const instRes = await api.post("instituicoes/", {
+            nome: newInstituicao.trim(),
+            email: novoInstEmail || email,
+            telefone: novoInstTelefone || null,
+          })
+          const novaInst = instRes.data
+
+          await api.post("licencas/", {
+            instituicao: novaInst.id,
+            plano: licencaPlano,
+            data_inicio: licencaInicio,
+            data_fim: licencaFim,
+            ativa: true,
+          })
+
+          instituicaoId = novaInst.id
+        } else if (selectedInstituicao) {
+          instituicaoId = Number(selectedInstituicao)
+        }
+      }
+
       const response = await fetch(
         "http://127.0.0.1:8000/api/v1/register/",
         {
@@ -116,6 +162,7 @@ function Cadastro() {
             is_tutor: isTutor,
             anoTutoria:
               anoTutoria || null,
+            instituicao: instituicaoId,
           }),
         },
       );
@@ -402,6 +449,103 @@ function Cadastro() {
                 />
               </div>
             )}
+
+          {role === "admin" && (
+            <>
+              <hr className="border-slate-200" />
+              <h3 className="font-semibold text-sm text-slate-700">Instituição e Licença</h3>
+
+              <div>
+                <label className="block mb-1">Instituição</label>
+                <select
+                  value={selectedInstituicao}
+                  onChange={(e) => setSelectedInstituicao(e.target.value)}
+                  required
+                  className="w-full border rounded-lg px-4 py-2"
+                >
+                  <option value="">
+                    {loadingInst ? "Carregando..." : "Selecione uma instituição"}
+                  </option>
+                  {instituicoes.map((inst) => (
+                    <option key={inst.id} value={inst.id}>
+                      {inst.nome}
+                    </option>
+                  ))}
+                  <option value="__new__">Nova instituição</option>
+                </select>
+              </div>
+
+              {selectedInstituicao === "__new__" && (
+                <>
+                  <div>
+                    <label className="block mb-1">Nome da nova instituição</label>
+                    <input
+                      type="text"
+                      placeholder="Ex: Universidade X"
+                      value={newInstituicao}
+                      onChange={(e) => setNewInstituicao(e.target.value)}
+                      required
+                      className="w-full border rounded-lg px-4 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block mb-1">Email da instituição</label>
+                    <input
+                      type="email"
+                      placeholder="email@instituicao.com"
+                      value={novoInstEmail}
+                      onChange={(e) => setNovoInstEmail(e.target.value)}
+                      className="w-full border rounded-lg px-4 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block mb-1">Telefone</label>
+                    <input
+                      type="text"
+                      placeholder="+244 900 000 000"
+                      value={novoInstTelefone}
+                      onChange={(e) => setNovoInstTelefone(e.target.value)}
+                      className="w-full border rounded-lg px-4 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block mb-1">Plano da Licença</label>
+                    <select
+                      value={licencaPlano}
+                      onChange={(e) => setLicencaPlano(e.target.value)}
+                      className="w-full border rounded-lg px-4 py-2"
+                    >
+                      <option value="BASICO">Básico (500 estudantes)</option>
+                      <option value="PREMIUM">Premium (5000 estudantes)</option>
+                      <option value="ENTERPRISE">Enterprise (Ilimitado)</option>
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block mb-1">Data de Início</label>
+                      <input
+                        type="date"
+                        value={licencaInicio}
+                        onChange={(e) => setLicencaInicio(e.target.value)}
+                        required
+                        className="w-full border rounded-lg px-4 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="block mb-1">Expira em</label>
+                      <input
+                        type="datetime-local"
+                        value={licencaFim}
+                        onChange={(e) => setLicencaFim(e.target.value)}
+                        required
+                        className="w-full border rounded-lg px-4 py-2"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
+          )}
 
           <button
             type="submit"
